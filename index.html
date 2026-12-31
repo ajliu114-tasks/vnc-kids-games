@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>小朋友的 3D 遊戲樂園 🎮</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
+  <style>
+    :root {
+      --bg-top: #a8e6ff;
+      --bg-bottom: #fff6d6;
+      --card-bg: #ffffff;
+      --text-main: #2d3142;
+      --text-sub: #5c637a;
+
+      --bball-1: #ff9f43;
+      --bball-2: #ff6b35;
+      --bball-shadow: #c94718;
+
+      --hockey-1: #48dbfb;
+      --hockey-2: #0abde3;
+      --hockey-shadow: #0582a3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Nunito", "PingFang TC", "Microsoft JhengHei", "Trebuchet MS", system-ui, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, #d8f4ff 45%, var(--bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 40px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 可愛的背景雲朵與星星裝飾 */
+    .sky-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      filter: drop-shadow(0 6px 12px rgba(80, 160, 210, 0.15));
+      animation: floatCloud 7s ease-in-out infinite;
+    }
+
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+    }
+
+    .cloud-1 { width: 120px; height: 42px; top: 8%; left: 6%; animation-delay: 0s; }
+    .cloud-1::before { width: 54px; height: 54px; top: -24px; left: 18px; }
+    .cloud-1::after { width: 40px; height: 40px; top: -16px; right: 18px; }
+
+    .cloud-2 { width: 140px; height: 48px; top: 14%; right: 7%; animation-delay: -3.2s; }
+    .cloud-2::before { width: 62px; height: 62px; top: -28px; left: 22px; }
+    .cloud-2::after { width: 46px; height: 46px; top: -18px; right: 20px; }
+
+    .star {
+      position: absolute;
+      font-size: 26px;
+      opacity: 0.75;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    .star-1 { top: 22%; left: 16%; animation-delay: 0.2s; }
+    .star-2 { top: 12%; left: 52%; animation-delay: 1.4s; }
+    .star-3 { bottom: 14%; right: 12%; animation-delay: 0.8s; }
+    .star-4 { bottom: 18%; left: 10%; animation-delay: 2.1s; }
+
+    @keyframes floatCloud {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.65; }
+      50% { transform: scale(1.2) rotate(12deg); opacity: 1; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #fff3b0;
+      color: #a66300;
+      border: 3px solid #ffd166;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 0 rgba(255, 193, 7, 0.35);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      color: #2b2d42;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.9);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0 0 34px;
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 680px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    .game-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: var(--card-bg);
+      border-radius: 30px;
+      padding: 30px 24px 26px;
+      border: 4px solid #ffffff;
+      box-shadow:
+        0 14px 30px rgba(45, 49, 66, 0.12),
+        0 8px 0 rgba(0, 0, 0, 0.08);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-btn:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow:
+        0 20px 36px rgba(45, 49, 66, 0.16),
+        0 12px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .game-btn:active {
+      transform: translateY(3px) scale(0.99);
+      box-shadow:
+        0 6px 14px rgba(45, 49, 66, 0.12),
+        0 3px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .game-btn.basketball {
+      background: linear-gradient(180deg, #fffaf2 0%, #fff1e0 100%);
+      border-color: #ffd8a8;
+    }
+
+    .game-btn.hockey {
+      background: linear-gradient(180deg, #f3fcff 0%, #e1f7ff 100%);
+      border-color: #b5ecff;
+    }
+
+    .icon-bubble {
+      width: 112px;
+      height: 112px;
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 62px;
+      margin-bottom: 18px;
+      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.08), 0 8px 18px rgba(0, 0, 0, 0.08);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .game-btn:hover .icon-bubble {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .basketball .icon-bubble {
+      background: linear-gradient(135deg, #ffe0b2, #ffb74d);
+    }
+
+    .hockey .icon-bubble {
+      background: linear-gradient(135deg, #ccf4ff, #74e3ff);
+    }
+
+    .game-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 0 0 6px;
+    }
+
+    .game-en {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin: 0 0 14px;
+    }
+
+    .game-desc {
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: #555b70;
+      margin: 0 0 22px;
+    }
+
+    .play-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 20px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+      transition: transform 0.12s ease;
+    }
+
+    .basketball .play-pill {
+      background: linear-gradient(180deg, var(--bball-1), var(--bball-2));
+      box-shadow: 0 6px 0 var(--bball-shadow);
+    }
+
+    .hockey .play-pill {
+      background: linear-gradient(180deg, var(--hockey-1), var(--hockey-2));
+      box-shadow: 0 6px 0 var(--hockey-shadow);
+    }
+
+    .game-btn:active .play-pill {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    footer {
+      margin-top: 32px;
+      font-size: 0.9rem;
+      color: #6b7288;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="star star-1">⭐</div>
+    <div class="star star-2">✨</div>
+    <div class="star star-3">🌟</div>
+    <div class="star star-4">🎈</div>
+  </div>
+
+  <main class="container">
+    <div class="badge">✨ 歡迎來到 3D 小遊戲樂園 ✨</div>
+    <h1>今天想玩哪一個遊戲呢？</h1>
+    <p class="subtitle">點一下下面的大按鈕，馬上開始冒險吧！</p>
+
+    <section class="games-grid" aria-label="遊戲選擇">
+      <a class="game-btn basketball" href="./cannon-3d-basketball.html">
+        <div>
+          <div class="icon-bubble" aria-hidden="true">🏀</div>
+          <h2 class="game-title">3D 酷炫大砲籃球</h2>
+          <p class="game-en">Cannon 3D Basketball</p>
+          <p class="game-desc">瞄準籃框、發射籃球，看看你能投進幾球拿高分！</p>
+        </div>
+        <span class="play-pill">🚀 開始玩籃球！</span>
+      </a>
+
+      <a class="game-btn hockey" href="./vegas-3d-ice-hockey.html">
+        <div>
+          <div class="icon-bubble" aria-hidden="true">🏒</div>
+          <h2 class="game-title">3D 冰上曲棍球</h2>
+          <p class="game-en">Vegas 3D Ice Hockey</p>
+          <p class="game-desc">在冰上快速滑行、射門得分，成為冰球場上的小明星！</p>
+        </div>
+        <span class="play-pill">⚡ 開始打曲棍球！</span>
+      </a>
+    </section>
+
+    <footer>
+      💡 提示：電腦、平板、手機都可以直接打開遊玩喔！
+    </footer>
+  </main>
+</body>
+</html>
